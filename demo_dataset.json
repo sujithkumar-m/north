@@ -1,0 +1,126 @@
+[
+    {
+        "id": "IND",
+        "name": "India",
+        "source": "PostgreSQL (Historical Dataset)",
+        "analytics": {
+            "sales": 1250000,
+            "growth": 12.5,
+            "topProduct": "Electronics",
+            "employees": 4500,
+            "forecast": "Up",
+            "history": [
+                {
+                    "date": "Jan",
+                    "value": 400
+                },
+                {
+                    "date": "Feb",
+                    "value": 300
+                },
+                {
+                    "date": "Mar",
+                    "value": 550
+                },
+                {
+                    "date": "Apr",
+                    "value": 700
+                },
+                {
+                    "date": "May",
+                    "value": 900
+                }
+            ],
+            "categories": [
+                {
+                    "name": "Retail",
+                    "value": 40
+                },
+                {
+                    "name": "Online",
+                    "value": 35
+                },
+                {
+                    "name": "B2B",
+                    "value": 25
+                }
+            ],
+            "performance": [
+                {
+                    "metric": "Efficiency",
+                    "score": 85
+                },
+                {
+                    "metric": "Sat",
+                    "score": 90
+                },
+                {
+                    "metric": "Attendance",
+                    "score": 95
+                }
+            ]
+        }
+    },
+    {
+        "id": "USA",
+        "name": "United States of America",
+        "source": "PostgreSQL (Historical Dataset)",
+        "analytics": {
+            "sales": 3500000,
+            "growth": 4.2,
+            "topProduct": "Software",
+            "employees": 3200,
+            "forecast": "Up",
+            "history": [
+                {
+                    "date": "Jan",
+                    "value": 1000
+                },
+                {
+                    "date": "Feb",
+                    "value": 1100
+                },
+                {
+                    "date": "Mar",
+                    "value": 1050
+                },
+                {
+                    "date": "Apr",
+                    "value": 1200
+                },
+                {
+                    "date": "May",
+                    "value": 1300
+                }
+            ],
+            "categories": [
+                {
+                    "name": "Retail",
+                    "value": 30
+                },
+                {
+                    "name": "Online",
+                    "value": 40
+                },
+                {
+                    "name": "B2B",
+                    "value": 30
+                }
+            ],
+            "performance": [
+                {
+                    "metric": "Efficiency",
+                    "score": 88
+                },
+                {
+                    "metric": "Sat",
+                    "score": 92
+                },
+                {
+                    "metric": "Attendance",
+                    "score": 90
+                }
+            ]
+        }
+    }
+]

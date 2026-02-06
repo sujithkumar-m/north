@@ -1,0 +1,329 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Country {
+  id           String                 @id
+  name         String
+  isActive     Boolean                @default(true)
+  lat          Float
+  lng          Float
+  totalSales   Float                  @default(0)
+  growth       Float                  @default(0)
+  topProduct   String?
+  employees    Int                    @default(0)
+  forecast     String                 @default("Stable")
+  updatedAt    DateTime               @updatedAt
+  categories   CategoryDistribution[]
+  groceries    GroceryItem[]
+  performance  PerformanceMetric[]
+  salesHistory SalesRecord[]
+  users        User[]
+  transactions TransactionRequest[]
+}
+
+model SalesRecord {
+  id         String   @id @default(cuid())
+  countryId  String
+  date       String
+  value      Float
+  isRealtime Boolean  @default(false)
+  timestamp  DateTime @default(now())
+  country    Country  @relation(fields: [countryId], references: [id], onDelete: Cascade)
+}
+
+model CategoryDistribution {
+  id        String  @id @default(cuid())
+  countryId String
+  name      String
+  value     Float
+  country   Country @relation(fields: [countryId], references: [id], onDelete: Cascade)
+}
+
+model PerformanceMetric {
+  id        String  @id @default(cuid())
+  countryId String
+  metric    String
+  score     Float
+  country   Country @relation(fields: [countryId], references: [id], onDelete: Cascade)
+}
+
+model GroceryItem {
+  id          String  @id @default(cuid())
+  countryId   String
+  name        String
+  category    String
+  revenue     String
+  description String
+  country     Country @relation(fields: [countryId], references: [id], onDelete: Cascade)
+}
+
+model category {
+  categoryid   Int       @id @default(autoincrement())
+  categoryname String    @db.VarChar(15)
+  description  String?
+  picture      Bytes?
+  product      product[]
+}
+
+model customer {
+  custid       Int          @id @default(autoincrement())
+  companyname  String       @db.VarChar(40)
+  contactname  String?      @db.VarChar(30)
+  contacttitle String?      @db.VarChar(30)
+  address      String?      @db.VarChar(60)
+  city         String?      @db.VarChar(15)
+  region       String?      @db.VarChar(15)
+  postalcode   String?      @db.VarChar(10)
+  country      String?      @db.VarChar(15)
+  phone        String?      @db.VarChar(24)
+  fax          String?      @db.VarChar(24)
+  salesorder   salesorder[]
+}
+
+model employee {
+  empid             Int                 @id @default(autoincrement())
+  lastname          String              @db.VarChar(20)
+  firstname         String              @db.VarChar(10)
+  title             String?             @db.VarChar(30)
+  titleofcourtesy   String?             @db.VarChar(25)
+  birthdate         DateTime?           @db.Timestamp(6)
+  hiredate          DateTime?           @db.Timestamp(6)
+  address           String?             @db.VarChar(60)
+  city              String?             @db.VarChar(15)
+  region            String?             @db.VarChar(15)
+  postalcode        String?             @db.VarChar(10)
+  country           String?             @db.VarChar(15)
+  phone             String?             @db.VarChar(24)
+  extension         String?             @db.VarChar(4)
+  photo             Bytes?
+  notes             String?
+  mgrid             Int?
+  photopath         String?             @db.VarChar(255)
+  employee          employee?           @relation("employeeToemployee", fields: [mgrid], references: [empid], onDelete: NoAction, onUpdate: NoAction)
+  other_employee    employee[]          @relation("employeeToemployee")
+  employeeterritory employeeterritory[]
+  salesorder        salesorder[]
+}
+
+model employeeterritory {
+  employeeid  Int
+  territoryid String    @db.VarChar(20)
+  employee    employee  @relation(fields: [employeeid], references: [empid], onDelete: NoAction, onUpdate: NoAction)
+  territory   territory @relation(fields: [territoryid], references: [territoryid], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([employeeid, territoryid])
+}
+
+model orderdetail {
+  orderid    Int
+  productid  Int
+  unitprice  Decimal    @db.Decimal(10, 2)
+  qty        Int        @db.SmallInt
+  discount   Decimal    @db.Decimal(10, 2)
+  salesorder salesorder @relation(fields: [orderid], references: [orderid], onDelete: NoAction, onUpdate: NoAction)
+  product    product    @relation(fields: [productid], references: [productid], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([orderid, productid])
+}
+
+model product {
+  productid       Int           @id @default(autoincrement())
+  productname     String        @db.VarChar(40)
+  supplierid      Int?
+  categoryid      Int?
+  quantityperunit String?       @db.VarChar(20)
+  unitprice       Decimal?      @db.Decimal(10, 2)
+  unitsinstock    Int?          @db.SmallInt
+  unitsonorder    Int?          @db.SmallInt
+  reorderlevel    Int?          @db.SmallInt
+  discontinued    String        @db.Char(1)
+  orderdetail     orderdetail[]
+  category        category?     @relation(fields: [categoryid], references: [categoryid], onDelete: NoAction, onUpdate: NoAction)
+  supplier        supplier?     @relation(fields: [supplierid], references: [supplierid], onDelete: NoAction, onUpdate: NoAction)
+  transactions    TransactionRequest[]
+}
+
+model region {
+  regionid          Int         @id
+  regiondescription String      @db.VarChar(50)
+  territory         territory[]
+}
+
+model salesorder {
+  orderid        Int           @id @default(autoincrement())
+  custid         Int?
+  empid          Int?
+  orderdate      DateTime?     @db.Timestamp(6)
+  requireddate   DateTime?     @db.Timestamp(6)
+  shippeddate    DateTime?     @db.Timestamp(6)
+  shipperid      Int?
+  freight        Decimal?      @db.Decimal(10, 2)
+  shipname       String?       @db.VarChar(40)
+  shipaddress    String?       @db.VarChar(60)
+  shipcity       String?       @db.VarChar(15)
+  shipregion     String?       @db.VarChar(15)
+  shippostalcode String?       @db.VarChar(10)
+  shipcountry    String?       @db.VarChar(15)
+  orderdetail    orderdetail[]
+  customer       customer?     @relation(fields: [custid], references: [custid], onDelete: NoAction, onUpdate: NoAction)
+  employee       employee?     @relation(fields: [empid], references: [empid], onDelete: NoAction, onUpdate: NoAction)
+  shipper        shipper?      @relation(fields: [shipperid], references: [shipperid], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model shipper {
+  shipperid   Int          @id @default(autoincrement())
+  companyname String       @db.VarChar(40)
+  phone       String?      @db.VarChar(44)
+  salesorder  salesorder[]
+}
+
+model supplier {
+  supplierid   Int       @id @default(autoincrement())
+  companyname  String    @db.VarChar(40)
+  contactname  String?   @db.VarChar(30)
+  contacttitle String?   @db.VarChar(30)
+  address      String?   @db.VarChar(60)
+  city         String?   @db.VarChar(15)
+  region       String?   @db.VarChar(15)
+  postalcode   String?   @db.VarChar(10)
+  country      String?   @db.VarChar(15)
+  phone        String?   @db.VarChar(24)
+  fax          String?   @db.VarChar(24)
+  homepage     String?
+  product      product[]
+}
+
+model territory {
+  territoryid          String              @id @db.VarChar(20)
+  territorydescription String              @db.VarChar(50)
+  regionid             Int?
+  employeeterritory    employeeterritory[]
+  region               region?             @relation(fields: [regionid], references: [regionid], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model markettransaction {
+  id              Int      @id @default(autoincrement())
+  customerId      Int
+  productId       Int
+  employeeId      Int
+  shipperId       Int
+  country         String?
+  buyingPrice     Float
+  sellingPrice    Float
+  profit          Float
+  status          String   @default("Pending")
+  shipperMessage  String?
+  transactionDate DateTime @default(now())
+}
+
+model employeecommission {
+  id              Int      @id @default(autoincrement())
+  employeeId      Int
+  transactionId   Int      @unique
+  commissionAmount Float
+  calculatedAt    DateTime @default(now())
+}
+
+// --- New Models for RBAC and Business Logic ---
+
+enum Role {
+  ADMIN
+  MANAGER
+  EMPLOYEE
+  SHIPPER
+  CUSTOMER
+  SUPPLIER
+}
+
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  password      String
+  role          Role
+  status        UserStatus @default(PENDING)
+  countryId     String?
+  name          String?
+  points        Float    @default(0)
+  wallet        Float    @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  country       Country? @relation(fields: [countryId], references: [id])
+  
+  // Relations for different roles
+  customerRequests   TransactionRequest[] @relation("CustomerRequests")
+  employeeRequests   TransactionRequest[] @relation("EmployeeRequests")
+  supplierRequests   TransactionRequest[] @relation("SupplierRequests")
+  shipperRequests    TransactionRequest[] @relation("ShipperRequests")
+}
+
+enum TransactionStatus {
+  PENDING
+  PRICED
+  NEGOTIATING
+  ACCEPTED
+  SUPPLIER_SELECTED
+  SHIPPER_ASSIGNED
+  DELIVERED
+  DECLINED
+}
+
+model TransactionRequest {
+  id               String            @id @default(cuid())
+  status           TransactionStatus @default(PENDING)
+  
+  customerId       String
+  customer         User              @relation("CustomerRequests", fields: [customerId], references: [id])
+  
+  employeeId       String?
+  employee         User?             @relation("EmployeeRequests", fields: [employeeId], references: [id])
+  
+  productId        Int
+  product          product           @relation(fields: [productId], references: [productid])
+  
+  quantity         Int
+  price            Float?            // Negotiated price
+  buyingPrice      Float?            // Supplier price
+  
+  supplierId       String?
+  supplier         User?             @relation("SupplierRequests", fields: [supplierId], references: [id])
+  
+  shipperId        String?
+  shipper          User?             @relation("ShipperRequests", fields: [shipperId], references: [id])
+  
+  countryId        String
+  country          Country           @relation(fields: [countryId], references: [id])
+  
+  declineReason    String?
+  rejectionStep    String?
+  
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  
+  history          TransactionHistory[]
+}
+
+model TransactionHistory {
+  id                 String             @id @default(cuid())
+  transactionId      String
+  transaction        TransactionRequest @relation(fields: [transactionId], references: [id])
+  
+  fromStatus         TransactionStatus
+  toStatus           TransactionStatus
+  actionBy           String             // User ID
+  note               String?
+  
+  createdAt          DateTime           @default(now())
+}
